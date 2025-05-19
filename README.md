@@ -24,9 +24,18 @@
      * Uninstall
        - `npm uninstall <package`  
 
-       ##Task
+       ##Task (MVC Pattern)
        -folder Architecture
-       -SOLID  principle
+       -SOLID  principle(Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion) i-> o -> 
        -REST API (SOAP, fraphQL, gRPC)
        -Rest services
-  
+  ### Dynamic project
+  3 layers of projects
+    - Data layer
+    - Business/APPlication/logical layer
+    - Pressentation layer
+
+ ## (()) =>{
+
+ ###  }() //IIFE(Immediately Invoked Function Expression )
+     
