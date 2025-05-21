@@ -39,3 +39,25 @@
 
  ###  }() //IIFE(Immediately Invoked Function Expression )
      
+
+### folder architecture 
+  ```js
+  /**
+   * node_modules/
+   * public/
+   *   uploads/
+   * src/
+   *   config/
+   *   constants/
+   *   modules(app)/
+   *   middlewares/
+   *   services/
+   *   utilities/
+   * .gitignore
+   * index.js
+   * package-lock.json
+   * package.json
+   * 
+   * 
+
+  ```

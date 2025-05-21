@@ -18,6 +18,7 @@
   "homepage": "https://github.com/Broadway-Mern-Team/api-46#readme",
   "keywords": [],
   "dependencies": {
+    "express": "^5.1.0",
     "node": "^20.19.2"
   }
 }
