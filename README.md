@@ -61,3 +61,59 @@
    * 
 
   ```
+
+
+
+  ### Rest API
+   - methods (GET, POST, PUT, DELETE)
+
+
+   - Authorization and Authentication
+   - Registration
+   - Activation
+   - Login
+   - System access
+   - Update profile
+   - Update Password
+   - Logout
+   - Forget password
+   - Reset password
+   
+   Brand Module
+    - create
+    - list
+    - UPdate
+    - Delete
+    - Brand based product get
+
+Category Module
+   - create
+    - list
+    - UPdate
+    - Delete
+    - Brand based product get
+
+User
+  - Create
+  - List
+  - update 
+  - Delete
+  - Detail view of the user
+  - Chat 
+  - Histrory
+  - Bill Transaction
+  
+
+ product
+  - create
+  - list
+  - update
+  - delete
+
+ orders
+  - create
+  - list
+  - Update
+  - Delete
+  - order Details
+  - Transaction 

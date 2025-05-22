@@ -1,7 +1,10 @@
-const express = require("express")
-const router = require("./router.config")
-const app = express()
+const express = require("express");
+const router = require("./router.config");
+const app = express();
 
-app.use("/api/v1/", router)// mounting/loading
+// To parse JSON from POST requests
+app.use(express.json());
+
+app.use("/api/v1", router);
 
 module.exports = app;
