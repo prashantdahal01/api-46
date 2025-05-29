@@ -18,7 +18,10 @@
   "homepage": "https://github.com/Broadway-Mern-Team/api-46#readme",
   "keywords": [],
   "dependencies": {
+    "cloudinary": "^2.6.1",
+    "dotenv": "^16.5.0",
     "express": "^5.1.0",
+    "multer": "^2.0.0",
     "node": "^20.19.2"
   }
 }
