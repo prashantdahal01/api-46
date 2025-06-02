@@ -1,11 +1,13 @@
 const fs = require("fs");
-const deleteFile= (filepath) =>{
-    if (fs.existsSync(filepath)){
-        return fs.unlink(filepath, callback)
+
+const deleteFile = (filepath) => {
+    if (fs.existsSync(filepath)) {
+        fs.unlinkSync(filepath);
+        return true;
     }
     return false;
-}
+};
 
-module.exports ={
+module.exports = {
     deleteFile
-}
+};
