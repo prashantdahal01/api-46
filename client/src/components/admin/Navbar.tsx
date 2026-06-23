@@ -1,6 +1,6 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Bell, Menu, Moon, Search, Sun, ChevronDown } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Bell, Menu, Moon, Sun, ChevronDown } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../../context/auth.context';
 
@@ -8,15 +8,29 @@ type NavbarProps = {
   onToggleSidebar: () => void;
 };
 
+const pageTitles: Record<string, string> = {
+  'admin/dashboard': 'Dashboard',
+  'admin/products': 'Products',
+  'admin/categories': 'Categories',
+  'admin/brands': 'Brands',
+  'admin/users': 'Users',
+};
+
 const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
   const [dark, setDark] = React.useState(() => document.documentElement.classList.contains('dark'));
   const [profileOpen, setProfileOpen] = React.useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const pageTitle = React.useMemo(() => {
+    const pathKey = location.pathname.replace(/^\/+|\/+$/g, '').replace(/\//g, '/');
+    return pageTitles[pathKey] ?? 'Dashboard';
+  }, [location.pathname]);
 
   const initials = React.useMemo(() => {
     if (!user?.name) {
-      return 'US';
+      return 'PD';
     }
     const [first, second] = user.name.split(' ');
     return `${first?.[0] ?? ''}${second?.[0] ?? ''}`.toUpperCase() || user.name.slice(0, 2).toUpperCase();
@@ -43,37 +57,36 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/80 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80 sm:px-6">
-      <div className="flex flex-1 items-center gap-3">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#2A2D3E] bg-[#13151F] px-4 sm:px-6">
+      <div className="flex items-center gap-3">
         <button
           onClick={(event) => {
             event.stopPropagation();
             onToggleSidebar();
           }}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-400 md:hidden dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2A2D3E] bg-[#1A1D27] text-[#F0F2F8] transition hover:bg-[#2A2D3E] md:hidden"
           aria-label="Toggle sidebar"
         >
           <Menu size={18} />
         </button>
 
-        <div className="relative hidden sm:block flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <input
-            className="w-full rounded-xl border border-slate-200 bg-white/70 py-2 pl-10 pr-4 text-sm outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-emerald-400"
-            placeholder="Search dashboard..."
-          />
+        <div className="flex flex-col">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#8B8FA8]">ADMIN</p>
+          <h2 className="text-[18px] font-semibold leading-none text-[#F0F2F8]">{pageTitle}</h2>
         </div>
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
-        <button className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-transparent bg-white text-slate-600 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-500/10">
+        <button className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2A2D3E] bg-[#1A1D27] text-[#F0F2F8] transition hover:bg-[#2A2D3E]">
           <Bell size={18} />
-          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-semibold text-white">4</span>
+          <span className="absolute -right-0.5 -top-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#FF4D6A] text-[10px] font-semibold text-white">
+            3
+          </span>
         </button>
 
         <button
           onClick={() => setDark((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#2A2D3E] bg-[#1A1D27] text-[#F0F2F8] transition hover:bg-[#2A2D3E]"
           aria-label="Toggle theme"
         >
           {dark ? <Moon size={18} /> : <Sun size={18} />}
@@ -85,24 +98,24 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
               event.stopPropagation();
               setProfileOpen((prev) => !prev);
             }}
-            className="flex items-center gap-2 rounded-xl border border-transparent bg-white px-2 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-500/10"
+            className="flex items-center gap-2 rounded-full border border-[#2A2D3E] bg-[#1A1D27] px-2 py-1.5 text-sm font-medium text-[#F0F2F8] transition hover:bg-[#2A2D3E]"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-indigo-500 text-white text-sm font-semibold">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#00C896] to-[#4E9EFF] text-sm font-semibold text-white">
               {initials}
             </span>
             <span className="hidden sm:inline">{user?.name ?? 'Admin'}</span>
-            <ChevronDown size={14} className="text-slate-400" />
+            <ChevronDown size={14} className="text-[#8B8FA8]" />
           </button>
 
           {profileOpen && (
             <div
               onClick={(event) => event.stopPropagation()}
-              className="absolute right-0 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 text-sm shadow-xl dark:border-slate-800 dark:bg-slate-900"
+              className="absolute right-0 mt-2 w-48 rounded-xl border border-[#2A2D3E] bg-[#1A1D27] p-2 text-sm shadow-xl"
             >
-              <button className="w-full rounded-lg px-3 py-2 text-left text-slate-600 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+              <button className="w-full rounded-lg px-3 py-2 text-left text-[#F0F2F8] transition hover:bg-[#2A2D3E]">
                 Profile
               </button>
-              <button className="w-full rounded-lg px-3 py-2 text-left text-slate-600 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+              <button className="w-full rounded-lg px-3 py-2 text-left text-[#F0F2F8] transition hover:bg-[#2A2D3E]">
                 Settings
               </button>
               <button
@@ -111,7 +124,7 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                   handleLogout();
                   setProfileOpen(false);
                 }}
-                className="mt-1 w-full rounded-lg px-3 py-2 text-left text-red-600 transition hover:bg-red-50 dark:hover:bg-red-500/10"
+                className="mt-1 w-full rounded-lg px-3 py-2 text-left text-[#FF4D6A] transition hover:bg-[#FF4D6A]/10"
               >
                 Logout
               </button>

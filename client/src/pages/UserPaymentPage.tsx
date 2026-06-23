@@ -8,7 +8,9 @@ import type { EsewaInitPayload } from "../lib/api/cart";
 import type { Order } from "../types/api";
 import EsewaPaymentForm from "../components/payment/EsewaPaymentForm";
 
-const PAYMENT_OPTIONS = [
+type PaymentMethod = "cod" | "esewa" | "khalti";
+
+const PAYMENT_OPTIONS: Array<{ label: string; method: PaymentMethod; description: string; disabled?: boolean }> = [
   { label: "Cash on Delivery", method: "cod", description: "Pay when the package arrives" },
   { label: "eSewa", method: "esewa", description: "Instant wallet payment" },
   {
@@ -29,7 +31,7 @@ const UserPaymentPage: React.FC = () => {
   }, [location.state]);
 
   const [selectedIds, setSelectedIds] = React.useState<string[]>(initialSelection);
-  const [paymentMethod, setPaymentMethod] = React.useState("cod");
+  const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod>("cod");
   const [submitting, setSubmitting] = React.useState(false);
   const [esewaSession, setEsewaSession] = React.useState<{ payload: EsewaInitPayload; order: Order } | null>(null);
 

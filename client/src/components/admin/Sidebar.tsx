@@ -28,48 +28,48 @@ const navItems = [
 ];
 
 const Sidebar: React.FC<SidebarProps> = ({ collapsed, mobileOpen, onCloseMobile, onToggleCollapse }) => {
-  const widthClass = collapsed ? 'md:w-20' : 'md:w-64';
+  const widthClass = collapsed ? 'md:w-20' : 'md:w-[240px]';
 
   return (
     <>
-      {mobileOpen && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={onCloseMobile} />}
+      {mobileOpen && <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={onCloseMobile} />}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-white/90 backdrop-blur dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 transition-all duration-300 ${widthClass} w-64 ${
+        className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-[#2A2D3E] bg-[#13151F] text-[#8B8FA8] transition-all duration-300 ${widthClass} w-64 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <div className={`flex items-center gap-2 ${collapsed ? 'md:hidden' : 'md:flex'}`}>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-white font-bold">
+        <div className="flex h-16 items-center justify-between border-b border-[#2A2D3E] px-5">
+          <div className={`flex items-center gap-3 ${collapsed ? 'md:hidden' : 'md:flex'}`}>
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#00C896] to-[#4E9EFF] font-semibold text-white shadow-lg shadow-[#00C896]/20">
               CMS
             </span>
-            <span className="text-lg font-semibold text-slate-900 dark:text-white hidden md:inline">Content Hub</span>
+            <span className={`text-base font-semibold text-[#F0F2F8] ${collapsed ? 'md:hidden' : 'inline'}`}>Content Hub</span>
           </div>
           <button
             onClick={onToggleCollapse}
-            className="hidden md:flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="hidden h-9 w-9 items-center justify-center rounded-full border border-[#2A2D3E] bg-[#1A1D27] text-[#F0F2F8] transition hover:bg-[#2A2D3E] md:flex"
             aria-label="Toggle sidebar"
           >
             {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-4 py-6">
-          <ul className="space-y-2">
+        <nav className="flex-1 overflow-y-auto px-3 py-6">
+          <ul className="space-y-1.5">
             {navItems.map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   className={({ isActive }) =>
-                    `group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+                    `group flex items-center gap-2.5 rounded-lg px-4 py-2.5 text-[14px] font-medium transition-all duration-150 ${
                       isActive
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900'
+                        ? 'border-l-[3px] border-[#00C896] bg-[#00C89620] text-[#00C896]'
+                        : 'text-[#8B8FA8] hover:bg-[#2A2D3E] hover:text-[#F0F2F8]'
                     }`
                   }
                   onClick={onCloseMobile}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon size={18} strokeWidth={1.5} />
                   <span className={`${collapsed ? 'md:hidden' : 'inline'}`}>{label}</span>
                 </NavLink>
               </li>
@@ -77,13 +77,14 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, mobileOpen, onCloseMobile,
           </ul>
         </nav>
 
-        <div className="mt-auto px-4 pb-6">
-          <button className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900 ${collapsed ? 'justify-center' : ''}`}>
-            <Settings className="h-4 w-4" />
+        <div className="mt-auto flex flex-col px-3 pb-6">
+          <div className="mx-1 mb-4 h-px bg-[#2A2D3E]" />
+          <button className={`group flex w-full items-center gap-2.5 rounded-lg px-4 py-2.5 text-sm font-medium text-[#8B8FA8] transition-all duration-150 hover:bg-[#2A2D3E] hover:text-[#F0F2F8] ${collapsed ? 'justify-center' : ''}`}>
+            <Settings size={18} strokeWidth={1.5} />
             <span className={`${collapsed ? 'md:hidden' : 'inline'}`}>Settings</span>
           </button>
-          <button className={`group mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900 ${collapsed ? 'justify-center' : ''}`}>
-            <LogOut className="h-4 w-4" />
+          <button className={`group mt-2 flex w-full items-center gap-2.5 rounded-lg px-4 py-2.5 text-sm font-medium text-[#8B8FA8] transition-all duration-150 hover:bg-[#2A2D3E] hover:text-[#F0F2F8] ${collapsed ? 'justify-center' : ''}`}>
+            <LogOut size={18} strokeWidth={1.5} />
             <span className={`${collapsed ? 'md:hidden' : 'inline'}`}>Logout</span>
           </button>
         </div>

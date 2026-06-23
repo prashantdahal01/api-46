@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "react-hot-toast";
 import { ShieldCheck, BellRing, Save } from "lucide-react";
 import { useAuth } from "../context/auth.context";
