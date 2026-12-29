@@ -22,6 +22,36 @@ class OrderDetailController {
         };
       }
 
+      const requestedQuantity = Number(quantity);
+      const availableStock = Number(productDetail.stock ?? 0);
+      if (!Number.isFinite(requestedQuantity) || requestedQuantity <= 0) {
+        throw {
+          code: 422,
+          message: "Quantity must be a positive number.",
+          status: "INVALID_QUANTITY"
+        };
+      }
+
+      if (availableStock <= 0) {
+        throw {
+          code: 422,
+          message: "Product is out of stock.",
+          status: "OUT_OF_STOCK"
+        };
+      }
+
+      if (requestedQuantity > availableStock) {
+        throw {
+          code: 422,
+          message: `Only ${availableStock} item(s) available in stock.`,
+          status: "INSUFFICIENT_STOCK",
+          details: {
+            requested: requestedQuantity,
+            available: availableStock
+          }
+        };
+      }
+
       const unitPrice = productDetail.afterDiscount;
       const subTotal = unitPrice * quantity;
       const deliveryCharge = 10000;
@@ -50,7 +80,21 @@ class OrderDetailController {
       });
 
       if (existingCart) {
-        existingCart.quantity += quantity;
+        const nextQuantity = Number(existingCart.quantity) + requestedQuantity;
+        if (nextQuantity > availableStock) {
+          throw {
+            code: 422,
+            message: `Cannot add ${requestedQuantity}. Only ${availableStock} item(s) available in stock.`,
+            status: "INSUFFICIENT_STOCK",
+            details: {
+              inCart: Number(existingCart.quantity),
+              requested: requestedQuantity,
+              available: availableStock
+            }
+          };
+        }
+
+        existingCart.quantity = nextQuantity;
         existingCart.unitPrice = unitPrice;
         existingCart.subTotal = existingCart.quantity * unitPrice;
         existingCart.total = existingCart.subTotal + deliveryCharge;

@@ -9,7 +9,7 @@ const AdminLayoutPage: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const contentPadding = collapsed ? 'md:pl-20' : 'md:pl-[240px]';
 
   return (
-    <div className="min-h-screen bg-[#0F1117] font-sans text-[#F0F2F8] transition-colors">
+    <div className="min-h-screen bg-[var(--bg-base)] font-sans text-[var(--text-primary)] transition-colors">
       <Sidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}
@@ -18,7 +18,7 @@ const AdminLayoutPage: React.FC<{ children: React.ReactNode }> = ({ children }) 
       />
       <div className={`flex min-h-screen flex-col ${contentPadding} transition-[padding] duration-300`}>
         <Navbar onToggleSidebar={() => setMobileOpen((prev) => !prev)} />
-        <main className="flex-1 bg-[#0F1117] px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex-1 bg-[var(--bg-base)] px-4 py-6 sm:px-6 lg:px-8">
           <div className="page-enter">{children}</div>
         </main>
       </div>

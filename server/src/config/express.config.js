@@ -2,12 +2,12 @@ const express = require("express");
 require("./mongo.config");
 const router = require("./router.config");
 const multer = require("multer");
-const cors = require("cors"); // ✅ ADD THIS
+const cors = require("cors"); //  ADD THIS
 
 
 const app = express();
 
-// ✅ Enable CORS for your frontend URLs
+//  Enable CORS for your frontend URLs
 app.use(
   cors({
     origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -15,10 +15,10 @@ app.use(
   })
 );
 
-// ✅ Parse JSON bodies
+//  Parse JSON bodies
 app.use(express.json({ limit: "10mb" }));
 
-// ✅ Serve static files
+//  Serve static files
 app.use("/assets", express.static("./public/uploads"));
 
 // Dummy middleware (optional)
@@ -27,7 +27,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// ✅ Mount main routes
+//  Mount main routes
 app.use("/api/v1", router);
 
 // 404 handler
@@ -39,7 +39,7 @@ app.use((req, res, next) => {
   });
 });
 
-// ✅ Global error handler
+//  Global error handler
 app.use((error, req, res, next) => {
   console.error("FULL ERROR:", error);
 

@@ -35,6 +35,13 @@ const defaultValues: ProductFormValues = {
   images: null,
 };
 
+const getStatusClass = (status?: string) => {
+  if (status === "active") {
+    return "admin-badge admin-badge-active";
+  }
+  return "admin-badge admin-badge-inactive";
+};
+
 const AdminProductsPage: React.FC = () => {
   const [products, setProducts] = React.useState<Product[]>([]);
   const [pagination, setPagination] = React.useState<Pagination | null>(null);
@@ -140,101 +147,103 @@ const AdminProductsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="admin-page-shell space-y-6">
+      <header className="admin-page-header flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Products</h1>
-          <p className="text-sm text-slate-500">Manage products synced from the backend service.</p>
+          <p className="admin-page-eyebrow">Inventory</p>
+          <h1 className="admin-page-title">Products</h1>
+          <p className="admin-page-subtitle">Manage products synced from the backend service.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600"
-        >
+        <button type="button" onClick={() => setModalOpen(true)} className="admin-btn-primary">
           <Plus size={16} />
           Add Product
         </button>
-      </div>
+      </header>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">SKU</th>
-              <th className="px-4 py-3">Stock</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Price</th>
-              <th className="px-4 py-3">Created</th>
-              <th className="px-4 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {loading ? (
+      <section className="grid gap-4 md:grid-cols-3">
+        <div className="admin-card p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">Total products</p>
+          <p className="mt-3 text-3xl font-semibold text-[var(--text-primary)]">{pagination?.total ?? products.length}</p>
+        </div>
+        <div className="admin-card p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">Active</p>
+          <p className="mt-3 text-3xl font-semibold text-[var(--text-primary)]">{products.filter((item) => item.status === 'active').length}</p>
+        </div>
+        <div className="admin-card p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">Featured</p>
+          <p className="mt-3 text-3xl font-semibold text-[var(--text-primary)]">{products.filter((item) => item.isFeature).length}</p>
+        </div>
+      </section>
+
+      <section className="admin-table-card">
+        <div className="overflow-x-auto">
+          <table className="admin-table">
+            <thead>
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
-                  Loading products...
-                </td>
+                <th>Name</th>
+                <th>SKU</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Price</th>
+                <th>Created</th>
+                <th className="text-right">Actions</th>
               </tr>
-            ) : products.length ? (
-              products.map((product) => (
-                <tr key={product._id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-medium text-slate-800">{product.name}</td>
-                  <td className="px-4 py-3 text-slate-500">{product.sku}</td>
-                  <td className="px-4 py-3 text-slate-500">{product.stock}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        product.status === "active"
-                          ? "bg-emerald-500/10 text-emerald-600"
-                          : "bg-slate-200 text-slate-600"
-                      }`}
-                    >
-                      {product.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-slate-800">{formatMoney(product.afterDiscount ?? product.price)}</td>
-                  <td className="px-4 py-3 text-slate-500">{formatDate(product.createdAt)}</td>
-                  <td className="px-4 py-3 text-right">
-                    <button
-                      onClick={() => handleDelete(product._id)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                    >
-                      <Trash2 size={14} />
-                      Delete
-                    </button>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-8 text-center">
+                    Loading products...
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-slate-500">
-                  No products found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+              ) : products.length ? (
+                products.map((product) => (
+                  <tr key={product._id}>
+                    <td>
+                      <div>
+                        <strong>{product.name}</strong>
+                        <div className="mt-1 text-xs text-[var(--text-muted)]">{product.description?.slice(0, 48) ?? 'No description yet'}</div>
+                      </div>
+                    </td>
+                    <td>{product.sku}</td>
+                    <td>{product.stock}</td>
+                    <td>
+                      <span className={getStatusClass(product.status)}>{product.status}</span>
+                    </td>
+                    <td>
+                      <strong>{formatMoney(product.afterDiscount ?? product.price)}</strong>
+                    </td>
+                    <td>{formatDate(product.createdAt)}</td>
+                    <td className="text-right">
+                      <button onClick={() => handleDelete(product._id)} className="admin-btn-danger">
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={7}>
+                    <div className="admin-empty-state">No products found.</div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {pagination && (
-        <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm">
-          <span>
+        <div className="admin-card flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+          <span className="text-[var(--text-secondary)]">
             Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
           </span>
-          <div className="flex gap-2">
-            <button
-              onClick={() => changePage("prev")}
-              disabled={!canGoPrev}
-              className="rounded-xl border border-slate-200 px-3 py-1 disabled:cursor-not-allowed disabled:opacity-50"
-            >
+          <div className="admin-pagination">
+            <button onClick={() => changePage('prev')} disabled={!canGoPrev}>
               Previous
             </button>
-            <button
-              onClick={() => changePage("next")}
-              disabled={!canGoNext}
-              className="rounded-xl border border-slate-200 px-3 py-1 disabled:cursor-not-allowed disabled:opacity-50"
-            >
+            <button onClick={() => changePage('next')} disabled={!canGoNext}>
               Next
             </button>
           </div>
@@ -244,7 +253,7 @@ const AdminProductsPage: React.FC = () => {
       <Modal title="Add Product" open={modalOpen} onClose={() => setModalOpen(false)}>
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               Name
               <Controller
                 name="name"
@@ -252,19 +261,13 @@ const AdminProductsPage: React.FC = () => {
                 rules={{ required: "Name is required" }}
                 render={({ field, fieldState }) => (
                   <>
-                    <input
-                      {...field}
-                      className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                      placeholder="Product name"
-                    />
-                    {fieldState.error && (
-                      <span className="text-xs text-rose-500">{fieldState.error.message}</span>
-                    )}
+                    <input {...field} className="admin-input mt-1" placeholder="Product name" />
+                    {fieldState.error && <span className="admin-form-error">{fieldState.error.message}</span>}
                   </>
                 )}
               />
             </label>
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               SKU
               <Controller
                 name="sku"
@@ -272,14 +275,8 @@ const AdminProductsPage: React.FC = () => {
                 rules={{ required: "SKU is required" }}
                 render={({ field, fieldState }) => (
                   <>
-                    <input
-                      {...field}
-                      className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                      placeholder="SKU-001"
-                    />
-                    {fieldState.error && (
-                      <span className="text-xs text-rose-500">{fieldState.error.message}</span>
-                    )}
+                    <input {...field} className="admin-input mt-1" placeholder="SKU-001" />
+                    {fieldState.error && <span className="admin-form-error">{fieldState.error.message}</span>}
                   </>
                 )}
               />
@@ -287,55 +284,21 @@ const AdminProductsPage: React.FC = () => {
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               Price (NPR)
-              <Controller
-                name="price"
-                control={control}
-                render={({ field }) => (
-                  <input
-                    {...field}
-                    type="number"
-                    min={100}
-                    className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                  />
-                )}
-              />
+              <Controller name="price" control={control} render={({ field }) => <input {...field} type="number" min={100} className="admin-input mt-1" />} />
             </label>
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               Discount %
-              <Controller
-                name="discount"
-                control={control}
-                render={({ field }) => (
-                  <input
-                    {...field}
-                    type="number"
-                    min={0}
-                    max={85}
-                    className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                  />
-                )}
-              />
+              <Controller name="discount" control={control} render={({ field }) => <input {...field} type="number" min={0} max={85} className="admin-input mt-1" />} />
             </label>
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               Stock
-              <Controller
-                name="stock"
-                control={control}
-                render={({ field }) => (
-                  <input
-                    {...field}
-                    type="number"
-                    min={0}
-                    className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                  />
-                )}
-              />
+              <Controller name="stock" control={control} render={({ field }) => <input {...field} type="number" min={0} className="admin-input mt-1" />} />
             </label>
           </div>
 
-          <label className="flex flex-col text-sm font-medium text-slate-700">
+          <label className="admin-form-label">
             Description
             <Controller
               name="description"
@@ -343,21 +306,15 @@ const AdminProductsPage: React.FC = () => {
               rules={{ required: "Description is required" }}
               render={({ field, fieldState }) => (
                 <>
-                  <textarea
-                    {...field}
-                    rows={3}
-                    className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                  />
-                  {fieldState.error && (
-                    <span className="text-xs text-rose-500">{fieldState.error.message}</span>
-                  )}
+                  <textarea {...field} rows={3} className="admin-textarea mt-1" />
+                  {fieldState.error && <span className="admin-form-error">{fieldState.error.message}</span>}
                 </>
               )}
             />
           </label>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               Categories
               <Controller
                 name="category"
@@ -372,7 +329,7 @@ const AdminProductsPage: React.FC = () => {
                         const selected = Array.from(event.target.selectedOptions).map((option) => option.value);
                         field.onChange(selected);
                       }}
-                      className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
+                      className="admin-select mt-1 min-h-[120px]"
                     >
                       {categories.map((category) => (
                         <option key={category._id} value={category._id}>
@@ -380,100 +337,61 @@ const AdminProductsPage: React.FC = () => {
                         </option>
                       ))}
                     </select>
-                    {fieldState.error && (
-                      <span className="text-xs text-rose-500">{fieldState.error.message}</span>
-                    )}
+                    {fieldState.error && <span className="admin-form-error">{fieldState.error.message}</span>}
                   </>
                 )}
               />
             </label>
 
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               Brand
-              <Controller
-                name="brand"
-                control={control}
-                render={({ field }) => (
-                  <select {...field} className="mt-1 rounded-xl border border-slate-200 px-3 py-2">
-                    <option value="">Select brand</option>
-                    {brands.map((brand) => (
-                      <option key={brand._id} value={brand._id}>
-                        {brand.name}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              />
+              <Controller name="brand" control={control} render={({ field }) => (
+                <select {...field} className="admin-select mt-1">
+                  <option value="">Select brand</option>
+                  {brands.map((brand) => (
+                    <option key={brand._id} value={brand._id}>
+                      {brand.name}
+                    </option>
+                  ))}
+                </select>
+              )} />
             </label>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               Status
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <select {...field} className="mt-1 rounded-xl border border-slate-200 px-3 py-2">
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                  </select>
-                )}
-              />
+              <Controller name="status" control={control} render={({ field }) => (
+                <select {...field} className="admin-select mt-1">
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              )} />
             </label>
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               Feature product
-              <Controller
-                name="isFeature"
-                control={control}
-                render={({ field }) => (
-                  <select
-                    value={field.value ? "true" : "false"}
-                    onChange={(event) => field.onChange(event.target.value === "true")}
-                    className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                  >
-                    <option value="false">No</option>
-                    <option value="true">Yes</option>
-                  </select>
-                )}
-              />
+              <Controller name="isFeature" control={control} render={({ field }) => (
+                <select value={field.value ? 'true' : 'false'} onChange={(event) => field.onChange(event.target.value === 'true')} className="admin-select mt-1">
+                  <option value="false">No</option>
+                  <option value="true">Yes</option>
+                </select>
+              )} />
             </label>
           </div>
 
-          <label className="flex flex-col text-sm font-medium text-slate-700">
+          <label className="admin-form-label">
             Product images
-            <Controller
-              name="images"
-              control={control}
-              render={({ field }) => (
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                  onChange={(event) => field.onChange(event.target.files)}
-                />
-              )}
-            />
+            <Controller name="images" control={control} render={({ field }) => (
+              <input type="file" multiple accept="image/*" className="admin-input mt-1" onChange={(event) => field.onChange(event.target.files)} />
+            )} />
           </label>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                reset(defaultValues);
-                setModalOpen(false);
-              }}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600"
-            >
+            <button type="button" onClick={() => { reset(defaultValues); setModalOpen(false); }} className="admin-btn-secondary">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitting ? "Saving..." : "Save Product"}
+            <button type="submit" disabled={submitting} className="admin-btn-primary">
+              {submitting ? 'Saving...' : 'Save Product'}
             </button>
           </div>
         </form>

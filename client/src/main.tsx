@@ -1,17 +1,20 @@
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Toaster } from "react-hot-toast";
 import RouterConfig from "./components/config/router.config";
+import Toast from "./components/Toast";
 import { AuthProvider } from "./context/auth.context";
+import { ThemeProvider } from "./context/ThemeContext";
 import "./assets/css/global.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AuthProvider>
-      <RouterConfig />
-    </AuthProvider>
-    <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
+    <ThemeProvider>
+      <AuthProvider>
+        <RouterConfig />
+      </AuthProvider>
+      <Toast />
+    </ThemeProvider>
   </StrictMode>
 );
 

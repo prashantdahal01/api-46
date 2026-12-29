@@ -86,18 +86,14 @@ const AdminUsersPage: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+    <div className="admin-page-shell space-y-6">
+      <header className="admin-page-header flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-emerald-500">Admin</p>
-          <h1 className="text-2xl font-semibold text-slate-900">User management</h1>
-          <p className="text-sm text-slate-500">These records are pulled directly from the backend `/user` routes.</p>
+          <p className="admin-page-eyebrow">Admin</p>
+          <h1 className="admin-page-title">User management</h1>
+          <p className="admin-page-subtitle">These records are pulled directly from the backend /user routes.</p>
         </div>
-        <button
-          type="button"
-          onClick={fetchUsers}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:border-emerald-300 hover:text-emerald-600"
-        >
+        <button type="button" onClick={() => void fetchUsers()} className="admin-btn-secondary">
           <RefreshCw size={16} className={loading ? "animate-spin" : undefined} />
           Refresh
         </button>
@@ -105,13 +101,13 @@ const AdminUsersPage: React.FC = () => {
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {summaryCards.map(({ label, value, icon: Icon }) => (
-          <div key={label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div key={label} className="admin-card p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{label}</p>
-                <p className="mt-2 text-2xl font-semibold text-slate-900">{value}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">{label}</p>
+                <p className="mt-2 text-2xl font-semibold text-[var(--text-primary)]">{value}</p>
               </div>
-              <span className="rounded-xl bg-emerald-500/10 p-3 text-emerald-600">
+              <span className="rounded-xl bg-[var(--accent-muted)] p-3 text-[var(--accent)]">
                 <Icon size={18} />
               </span>
             </div>
@@ -119,14 +115,10 @@ const AdminUsersPage: React.FC = () => {
         ))}
       </section>
 
-      <section className="flex flex-wrap gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <section className="admin-card flex flex-wrap gap-3 p-4">
         <div className="flex flex-1 flex-col text-sm">
-          <label className="text-xs font-semibold text-slate-500">Role filter</label>
-          <select
-            value={filters.role}
-            onChange={(event) => setFilters((prev) => ({ ...prev, role: event.target.value }))}
-            className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-          >
+          <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">Role filter</label>
+          <select value={filters.role} onChange={(event) => setFilters((prev) => ({ ...prev, role: event.target.value }))} className="admin-select mt-2">
             <option value="all">All roles</option>
             <option value="admin">Admin</option>
             <option value="seller">Seller</option>
@@ -134,12 +126,8 @@ const AdminUsersPage: React.FC = () => {
           </select>
         </div>
         <div className="flex flex-1 flex-col text-sm">
-          <label className="text-xs font-semibold text-slate-500">Status filter</label>
-          <select
-            value={filters.status}
-            onChange={(event) => setFilters((prev) => ({ ...prev, status: event.target.value }))}
-            className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-          >
+          <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">Status filter</label>
+          <select value={filters.status} onChange={(event) => setFilters((prev) => ({ ...prev, status: event.target.value }))} className="admin-select mt-2">
             <option value="all">All statuses</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
@@ -147,87 +135,68 @@ const AdminUsersPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Role</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Joined</th>
-              <th className="px-4 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {loading ? (
+      <section className="admin-table-card">
+        <div className="overflow-x-auto">
+          <table className="admin-table">
+            <thead>
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
-                  Loading users...
-                </td>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th className="text-right">Actions</th>
               </tr>
-            ) : users.length ? (
-              users.map((user) => (
-                <tr key={user._id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-medium text-slate-800">{user.name}</td>
-                  <td className="px-4 py-3 text-slate-500">{user.email}</td>
-                  <td className="px-4 py-3">
-                    <select
-                      value={user.role}
-                      onChange={(event) =>
-                        handleUpdate(user._id, { role: event.target.value as AuthUser["role"] })
-                      }
-                      className="rounded-xl border border-slate-200 px-2 py-1 text-xs"
-                      disabled={actionId === user._id}
-                    >
-                      {Object.entries(roleLabels).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="px-4 py-3">
-                    <select
-                      value={user.status ?? "inactive"}
-                      onChange={(event) =>
-                        handleUpdate(user._id, {
-                          status: event.target.value as "active" | "inactive",
-                        })
-                      }
-                      className="rounded-xl border border-slate-200 px-2 py-1 text-xs"
-                      disabled={actionId === user._id}
-                    >
-                      {Object.entries(statusLabels).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="px-4 py-3 text-slate-500">{formatDate(user.createdAt)}</td>
-                  <td className="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(user._id)}
-                      disabled={actionId === user._id}
-                      className="inline-flex items-center gap-2 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
-                    >
-                      <Trash2 size={14} />
-                      Remove
-                    </button>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center">Loading users...</td>
+                </tr>
+              ) : users.length ? (
+                users.map((user) => (
+                  <tr key={user._id}>
+                    <td>
+                      <strong>{user.name}</strong>
+                    </td>
+                    <td>{user.email}</td>
+                    <td>
+                      <select value={user.role} onChange={(event) => void handleUpdate(user._id, { role: event.target.value as AuthUser["role"] })} className="admin-select min-w-[120px]" disabled={actionId === user._id}>
+                        {Object.entries(roleLabels).map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <select value={user.status ?? 'inactive'} onChange={(event) => void handleUpdate(user._id, { status: event.target.value as 'active' | 'inactive' })} className="admin-select min-w-[120px]" disabled={actionId === user._id}>
+                        {Object.entries(statusLabels).map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>{formatDate(user.createdAt)}</td>
+                    <td className="text-right">
+                      <button type="button" onClick={() => void handleDelete(user._id)} disabled={actionId === user._id} className="admin-btn-danger">
+                        <Trash2 size={14} />
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={6}>
+                    <div className="admin-empty-state">No users match the current filters.</div>
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
-                  No users match the current filters.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );

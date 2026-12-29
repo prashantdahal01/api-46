@@ -7,7 +7,7 @@ const Joi = require("joi");
 const categoryCtrl = require("./category.controller");
 const bodyValidator = require("../../middlewares/validator.middleware");
 
-const CategoryDTO = Joi.object({
+const CategoryCreateDTO = Joi.object({
   name: Joi.string().min(3).max(50).required(),
   isFeature: Joi.boolean().default(false),
   inMenu: Joi.boolean().default(false),
@@ -17,12 +17,15 @@ const CategoryDTO = Joi.object({
   icon: Joi.string().allow(null, '').optional().default(null),
 });
 
+// For PUT/PATCH-style updates, allow partial updates (including icon-only updates via multipart)
+const CategoryUpdateDTO = CategoryCreateDTO.fork(['name'], (schema) => schema.optional());
+
 // Create
 categoryRouter.post(
   '/',
   checkLogin([userRoles.ADMIN, userRoles.SELLER]),
   uploader('image').single('icon'),
-  bodyValidator(CategoryDTO),
+  bodyValidator(CategoryCreateDTO),
   categoryCtrl.CreateCategory
 );
 
@@ -36,7 +39,7 @@ categoryRouter.put(
   '/:categoryId',
   checkLogin([userRoles.ADMIN, userRoles.SELLER]),
   uploader('image').single('icon'),
-  bodyValidator(CategoryDTO),
+  bodyValidator(CategoryUpdateDTO),
   categoryCtrl.updateCategoryById
 );
 

@@ -15,7 +15,7 @@ const uploader = require("../../middlewares/uploader.middleware");
 const AuthController = require("./auth.controller");
 const bodyValidator = require("../../middlewares/validator.middleware");
 const { RegisterUserDTO, LoginDTO } = require("./auth.validator");
-const checkLogin = require("../../middlewares/auth.middleware"); // ✅ Add this line
+const checkLogin = require("../../middlewares/auth.middleware"); //  Add this line
 
 const authRouter = express.Router();
 

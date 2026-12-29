@@ -3,6 +3,7 @@ const { OrderStatus, userRoles } = require('../../config/constant');
 const orderDetailSvc = require('../order-details/order-detail.service');
 const orderService = require('./order.service');
 const { buildEsewaPayload, verifyEsewaTransaction, esewaConfig } = require('../../service/esewa.service');
+const ProductModel = require('../product/product.model');
 
 const STATUS_ALIAS = {
   pending: OrderStatus.PENDING,
@@ -74,6 +75,70 @@ class OrderController {
           message: 'Some cart items not found.',
           status: 'CART_ITEMS_MISMATCH',
         };
+      }
+
+      // Stock check (server-side safety)
+      const stockIssues = [];
+      cartItems.forEach((item) => {
+        const available = Number(item?.product?.stock ?? 0);
+        const requested = Number(item?.quantity ?? 0);
+        if (!Number.isFinite(requested) || requested <= 0) {
+          stockIssues.push({ cartId: item?._id, productId: item?.product?._id, requested, available, reason: 'INVALID_QUANTITY' });
+          return;
+        }
+        if (!Number.isFinite(available) || available <= 0) {
+          stockIssues.push({ cartId: item?._id, productId: item?.product?._id, requested, available, reason: 'OUT_OF_STOCK' });
+          return;
+        }
+        if (requested > available) {
+          stockIssues.push({ cartId: item?._id, productId: item?.product?._id, requested, available, reason: 'INSUFFICIENT_STOCK' });
+        }
+      });
+
+      if (stockIssues.length) {
+        throw {
+          code: 422,
+          message: 'Some items exceed available stock.',
+          status: 'INSUFFICIENT_STOCK',
+          details: stockIssues,
+        };
+      }
+
+      // Decrement stock atomically for each product.
+      // NOTE: Without DB transactions, we do a best-effort rollback if any decrement fails.
+      const decremented = [];
+      try {
+        for (const item of cartItems) {
+          const productId = item.product._id;
+          const qty = Number(item.quantity);
+
+          const updated = await ProductModel.findOneAndUpdate(
+            { _id: productId, stock: { $gte: qty } },
+            { $inc: { stock: -qty } },
+            { new: true }
+          );
+
+          if (!updated) {
+            throw {
+              code: 422,
+              message: 'Stock changed while checking out. Please refresh your cart and try again.',
+              status: 'STOCK_CHANGED',
+              details: { productId, requested: qty }
+            };
+          }
+
+          decremented.push({ productId, qty });
+        }
+      } catch (e) {
+        // Rollback previously decremented items
+        if (decremented.length) {
+          await Promise.allSettled(
+            decremented.map(({ productId, qty }) =>
+              ProductModel.updateOne({ _id: productId }, { $inc: { stock: qty } })
+            )
+          );
+        }
+        throw e;
       }
 
       const orderObj = await orderService.placeOrder(loggedInUser, cartItems, paymentMethod);

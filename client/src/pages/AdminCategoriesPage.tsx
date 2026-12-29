@@ -99,88 +99,64 @@ const AdminCategoriesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="admin-page-shell space-y-6">
+      <header className="admin-page-header flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Categories</h1>
-          <p className="text-sm text-slate-500">Organize the storefront taxonomy.</p>
+          <p className="admin-page-eyebrow">Catalog</p>
+          <h1 className="admin-page-title">Categories</h1>
+          <p className="admin-page-subtitle">Organize the storefront taxonomy.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600"
-        >
+        <button type="button" onClick={() => setModalOpen(true)} className="admin-btn-primary">
           <Plus size={16} />
           New Category
         </button>
-      </div>
+      </header>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {loading ? (
-          <div className="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-slate-500">
-            Loading categories...
-          </div>
+          <div className="admin-empty-state col-span-full">Loading categories...</div>
         ) : categories.length ? (
           categories.map((category) => (
-            <div key={category._id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between">
+            <article key={category._id} className="admin-card admin-card-hover p-5">
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-400">{category.status}</p>
-                  <h3 className="text-lg font-semibold text-slate-900">{category.name}</h3>
-                  <p className="text-xs text-slate-500">Updated {formatDate(category.updatedAt)}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">{category.status}</p>
+                  <h3 className="mt-2 text-lg font-semibold text-[var(--text-primary)]">{category.name}</h3>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">Updated {formatDate(category.updatedAt)}</p>
                 </div>
-                <button
-                  onClick={() => handleDelete(category._id)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                >
+                <button onClick={() => handleDelete(category._id)} className="admin-btn-danger">
                   <Trash2 size={14} />
                   Delete
                 </button>
               </div>
-              <div className="mt-4 flex gap-2 text-xs">
-                <span className={`rounded-full px-3 py-1 ${category.isFeature ? "bg-emerald-500/10 text-emerald-600" : "bg-slate-200 text-slate-600"}`}>
-                  Feature: {category.isFeature ? "Yes" : "No"}
+              <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                <span className={category.isFeature ? 'admin-badge admin-badge-featured' : 'admin-badge admin-badge-inactive'}>
+                  Featured: {category.isFeature ? 'Yes' : 'No'}
                 </span>
-                <span className={`rounded-full px-3 py-1 ${category.inMenu ? "bg-indigo-500/10 text-indigo-600" : "bg-slate-200 text-slate-600"}`}>
-                  Menu: {category.inMenu ? "Shown" : "Hidden"}
+                <span className={category.inMenu ? 'admin-badge admin-badge-active' : 'admin-badge admin-badge-inactive'}>
+                  Menu: {category.inMenu ? 'Shown' : 'Hidden'}
                 </span>
               </div>
-            </div>
+            </article>
           ))
         ) : (
-          <div className="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-slate-500">
-            No categories found.
-          </div>
+          <div className="admin-empty-state col-span-full">No categories found.</div>
         )}
       </div>
 
       {pagination && (
-        <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm">
-          <span>
-            Page {pagination.page} of {pagination.totalPages}
-          </span>
-          <div className="flex gap-2">
-            <button
-              onClick={() => changePage("prev")}
-              disabled={!canGoPrev}
-              className="rounded-xl border border-slate-200 px-3 py-1 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <button
-              onClick={() => changePage("next")}
-              disabled={!canGoNext}
-              className="rounded-xl border border-slate-200 px-3 py-1 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Next
-            </button>
+        <div className="admin-card flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+          <span className="text-[var(--text-secondary)]">Page {pagination.page} of {pagination.totalPages}</span>
+          <div className="admin-pagination">
+            <button onClick={() => changePage('prev')} disabled={!canGoPrev}>Previous</button>
+            <button onClick={() => changePage('next')} disabled={!canGoNext}>Next</button>
           </div>
         </div>
       )}
 
       <Modal title="New Category" open={modalOpen} onClose={() => setModalOpen(false)} widthClass="max-w-xl">
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
-          <label className="flex flex-col text-sm font-medium text-slate-700">
+          <label className="admin-form-label">
             Name
             <Controller
               name="name"
@@ -188,103 +164,57 @@ const AdminCategoriesPage: React.FC = () => {
               rules={{ required: "Category name is required" }}
               render={({ field, fieldState }) => (
                 <>
-                  <input
-                    {...field}
-                    className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                    placeholder="Electronics"
-                  />
-                  {fieldState.error && (
-                    <span className="text-xs text-rose-500">{fieldState.error.message}</span>
-                  )}
+                  <input {...field} className="admin-input mt-1" placeholder="Electronics" />
+                  {fieldState.error && <span className="admin-form-error">{fieldState.error.message}</span>}
                 </>
               )}
             />
           </label>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               Status
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <select {...field} className="mt-1 rounded-xl border border-slate-200 px-3 py-2">
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                  </select>
-                )}
-              />
+              <Controller name="status" control={control} render={({ field }) => (
+                <select {...field} className="admin-select mt-1">
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              )} />
             </label>
-            <label className="flex flex-col text-sm font-medium text-slate-700">
+            <label className="admin-form-label">
               Feature category
-              <Controller
-                name="isFeature"
-                control={control}
-                render={({ field }) => (
-                  <select
-                    value={field.value ? "true" : "false"}
-                    onChange={(event) => field.onChange(event.target.value === "true")}
-                    className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                  >
-                    <option value="false">No</option>
-                    <option value="true">Yes</option>
-                  </select>
-                )}
-              />
+              <Controller name="isFeature" control={control} render={({ field }) => (
+                <select value={field.value ? 'true' : 'false'} onChange={(event) => field.onChange(event.target.value === 'true')} className="admin-select mt-1">
+                  <option value="false">No</option>
+                  <option value="true">Yes</option>
+                </select>
+              )} />
             </label>
           </div>
 
-          <label className="flex flex-col text-sm font-medium text-slate-700">
+          <label className="admin-form-label">
             Show in menu
-            <Controller
-              name="inMenu"
-              control={control}
-              render={({ field }) => (
-                <select
-                  value={field.value ? "true" : "false"}
-                  onChange={(event) => field.onChange(event.target.value === "true")}
-                  className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                >
-                  <option value="true">Yes</option>
-                  <option value="false">No</option>
-                </select>
-              )}
-            />
+            <Controller name="inMenu" control={control} render={({ field }) => (
+              <select value={field.value ? 'true' : 'false'} onChange={(event) => field.onChange(event.target.value === 'true')} className="admin-select mt-1">
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+            )} />
           </label>
 
-          <label className="flex flex-col text-sm font-medium text-slate-700">
+          <label className="admin-form-label">
             Icon
-            <Controller
-              name="icon"
-              control={control}
-              render={({ field }) => (
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="mt-1 rounded-xl border border-slate-200 px-3 py-2"
-                  onChange={(event) => field.onChange(event.target.files)}
-                />
-              )}
-            />
+            <Controller name="icon" control={control} render={({ field }) => (
+              <input type="file" accept="image/*" className="admin-input mt-1" onChange={(event) => field.onChange(event.target.files)} />
+            )} />
           </label>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                reset(defaultValues);
-                setModalOpen(false);
-              }}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600"
-            >
+            <button type="button" onClick={() => { reset(defaultValues); setModalOpen(false); }} className="admin-btn-secondary">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitting ? "Saving..." : "Save Category"}
+            <button type="submit" disabled={submitting} className="admin-btn-primary">
+              {submitting ? 'Saving...' : 'Save Category'}
             </button>
           </div>
         </form>
